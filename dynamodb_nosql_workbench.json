@@ -1,0 +1,245 @@
+{
+  "ModelName": "VirtualWaitingRoom",
+  "ModelMetadata": {
+    "Author": "",
+    "DateCreated": "Jul 04, 2026",
+    "DateLastModified": "Jul 04, 2026",
+    "Description": "DynamoDB model for a virtual waiting room handling 10M fans in a 10-second burst. Uses 1,500-shard write sharding on WaitingRoomQueue to distribute 1M WCU/sec, deterministic HMAC-SHA256 nonce for idempotent enqueue, PENDING_ADMISSION state for crash-safe dequeue, and shard-rank position estimation without a global counter.",
+    "AWSService": "Amazon DynamoDB",
+    "Version": "3.0"
+  },
+  "DataModel": [
+    {
+      "TableName": "WaitingRoomQueue",
+      "KeyAttributes": {
+        "PartitionKey": {
+          "AttributeName": "shardKey",
+          "AttributeType": "S"
+        },
+        "SortKey": {
+          "AttributeName": "queuePosition",
+          "AttributeType": "S"
+        }
+      },
+      "NonKeyAttributes": [
+        {
+          "AttributeName": "fanId",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "ttl",
+          "AttributeType": "N"
+        }
+      ],
+      "GlobalSecondaryIndexes": [],
+      "LocalSecondaryIndexes": [],
+      "BillingMode": "PAY_PER_REQUEST",
+      "TableFacets": [
+        {
+          "FacetName": "QueueEntry",
+          "KeyAttributeAlias": {
+            "PartitionKeyAlias": "shardKey",
+            "SortKeyAlias": "queuePosition"
+          },
+          "TableData": [],
+          "NonKeyAttributes": ["fanId", "ttl"]
+        }
+      ],
+      "DataAccess": {
+        "MySql": {}
+      }
+    },
+    {
+      "TableName": "FanStatus",
+      "KeyAttributes": {
+        "PartitionKey": {
+          "AttributeName": "fanId",
+          "AttributeType": "S"
+        }
+      },
+      "NonKeyAttributes": [
+        {
+          "AttributeName": "status",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "enqueuedAt",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "admittedAt",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "batchId",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "positionEstimate",
+          "AttributeType": "N"
+        },
+        {
+          "AttributeName": "estimatedWaitSeconds",
+          "AttributeType": "N"
+        },
+        {
+          "AttributeName": "ttl",
+          "AttributeType": "N"
+        }
+      ],
+      "GlobalSecondaryIndexes": [],
+      "LocalSecondaryIndexes": [],
+      "BillingMode": "PAY_PER_REQUEST",
+      "TableFacets": [
+        {
+          "FacetName": "FanWaiting",
+          "KeyAttributeAlias": {
+            "PartitionKeyAlias": "fanId"
+          },
+          "TableData": [],
+          "NonKeyAttributes": [
+            "status", "enqueuedAt", "positionEstimate", "estimatedWaitSeconds", "ttl"
+          ]
+        },
+        {
+          "FacetName": "FanPendingAdmission",
+          "KeyAttributeAlias": {
+            "PartitionKeyAlias": "fanId"
+          },
+          "TableData": [],
+          "NonKeyAttributes": [
+            "status", "enqueuedAt", "admittedAt", "batchId",
+            "positionEstimate", "estimatedWaitSeconds", "ttl"
+          ]
+        },
+        {
+          "FacetName": "FanAdmitted",
+          "KeyAttributeAlias": {
+            "PartitionKeyAlias": "fanId"
+          },
+          "TableData": [],
+          "NonKeyAttributes": [
+            "status", "enqueuedAt", "admittedAt", "batchId", "ttl"
+          ]
+        }
+      ],
+      "DataAccess": {
+        "MySql": {}
+      }
+    }
+  ],
+  "AppendedData": [
+    {
+      "TableName": "WaitingRoomQueue",
+      "Items": [
+        {
+          "shardKey":      {"S": "SHARD#0042"},
+          "queuePosition": {"S": "2026-07-04T12:00:00.000Z#3a9f2c1d#fan_001"},
+          "fanId":         {"S": "fan_001"},
+          "ttl":           {"N": "1751763600"}
+        },
+        {
+          "shardKey":      {"S": "SHARD#0042"},
+          "queuePosition": {"S": "2026-07-04T12:00:00.001Z#7b4e8a2f#fan_002"},
+          "fanId":         {"S": "fan_002"},
+          "ttl":           {"N": "1751763600"}
+        },
+        {
+          "shardKey":      {"S": "SHARD#0042"},
+          "queuePosition": {"S": "2026-07-04T12:00:00.002Z#1c6d9e3b#fan_003"},
+          "fanId":         {"S": "fan_003"},
+          "ttl":           {"N": "1751763600"}
+        },
+        {
+          "shardKey":      {"S": "SHARD#0107"},
+          "queuePosition": {"S": "2026-07-04T12:00:00.000Z#5f2a7c4e#fan_004"},
+          "fanId":         {"S": "fan_004"},
+          "ttl":           {"N": "1751763600"}
+        },
+        {
+          "shardKey":      {"S": "SHARD#0107"},
+          "queuePosition": {"S": "2026-07-04T12:00:00.003Z#8d1b4f9a#fan_005"},
+          "fanId":         {"S": "fan_005"},
+          "ttl":           {"N": "1751763600"}
+        },
+        {
+          "shardKey":      {"S": "SHARD#0891"},
+          "queuePosition": {"S": "2026-07-04T12:00:00.000Z#2e5c8b1d#fan_006"},
+          "fanId":         {"S": "fan_006"},
+          "ttl":           {"N": "1751763600"}
+        },
+        {
+          "shardKey":      {"S": "SHARD#1499"},
+          "queuePosition": {"S": "2026-07-04T12:00:00.004Z#6a3f9d2e#fan_007"},
+          "fanId":         {"S": "fan_007"},
+          "ttl":           {"N": "1751763600"}
+        }
+      ]
+    },
+    {
+      "TableName": "FanStatus",
+      "Items": [
+        {
+          "fanId":                {"S": "fan_001"},
+          "status":               {"S": "WAITING"},
+          "enqueuedAt":           {"S": "2026-07-04T12:00:00.000Z"},
+          "positionEstimate":     {"N": "48750"},
+          "estimatedWaitSeconds": {"N": "243"},
+          "ttl":                  {"N": "1751763600"}
+        },
+        {
+          "fanId":                {"S": "fan_002"},
+          "status":               {"S": "PENDING_ADMISSION"},
+          "enqueuedAt":           {"S": "2026-07-04T12:00:00.001Z"},
+          "admittedAt":           {"S": "2026-07-04T12:00:05.200Z"},
+          "batchId":              {"S": "BATCH#1751720405000"},
+          "positionEstimate":     {"N": "1"},
+          "estimatedWaitSeconds": {"N": "0"},
+          "ttl":                  {"N": "1751763600"}
+        },
+        {
+          "fanId":                {"S": "fan_003"},
+          "status":               {"S": "ADMITTED"},
+          "enqueuedAt":           {"S": "2026-07-04T12:00:00.001Z"},
+          "admittedAt":           {"S": "2026-07-04T12:00:05.201Z"},
+          "batchId":              {"S": "BATCH#1751720405000"},
+          "positionEstimate":     {"N": "1"},
+          "estimatedWaitSeconds": {"N": "0"},
+          "ttl":                  {"N": "1751763600"}
+        },
+        {
+          "fanId":                {"S": "fan_004"},
+          "status":               {"S": "WAITING"},
+          "enqueuedAt":           {"S": "2026-07-04T12:00:00.000Z"},
+          "positionEstimate":     {"N": "2250"},
+          "estimatedWaitSeconds": {"N": "11"},
+          "ttl":                  {"N": "1751763600"}
+        },
+        {
+          "fanId":                {"S": "fan_005"},
+          "status":               {"S": "WAITING"},
+          "enqueuedAt":           {"S": "2026-07-04T12:00:00.003Z"},
+          "positionEstimate":     {"N": "150000"},
+          "estimatedWaitSeconds": {"N": "750"},
+          "ttl":                  {"N": "1751763600"}
+        },
+        {
+          "fanId":                {"S": "fan_006"},
+          "status":               {"S": "WAITING"},
+          "enqueuedAt":           {"S": "2026-07-04T12:00:00.000Z"},
+          "positionEstimate":     {"N": "75000"},
+          "estimatedWaitSeconds": {"N": "375"},
+          "ttl":                  {"N": "1751763600"}
+        },
+        {
+          "fanId":                {"S": "fan_007"},
+          "status":               {"S": "WAITING"},
+          "enqueuedAt":           {"S": "2026-07-04T12:00:00.004Z"},
+          "positionEstimate":     {"N": "9750000"},
+          "estimatedWaitSeconds": {"N": "48750"},
+          "ttl":                  {"N": "1751763600"}
+        }
+      ]
+    }
+  ]
+}
